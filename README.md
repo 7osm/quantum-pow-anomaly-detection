@@ -4,7 +4,7 @@ I study a real attack on the Ethereum Classic blockchain. I simulate it, and I t
 
 > All results come from a **simulation** built around real, published facts. No real blockchain data was used.
 
----
+--
 
 ## 1. What happened: Ethereum Classic, January 2019
 
