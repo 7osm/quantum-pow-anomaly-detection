@@ -1,11 +1,13 @@
 """Small regression checks for the deterministic simulation and NumPy kernel."""
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 
 import detectors
 import game_sim
+import game_config
 
 
 class ReproducibilityTests(unittest.TestCase):
@@ -25,6 +27,21 @@ class ReproducibilityTests(unittest.TestCase):
         self.assertTrue(data["label"].any())
         self.assertTrue(np.isfinite(data[detectors.FEATURES].to_numpy()).all())
         self.assertLessEqual(meta["first_attack"], meta["first_ds"])
+
+    def test_pre_tests_config_is_read_at_call_time(self):
+        with patch.object(game_config, "PRE_TESTS", False):
+            data, meta = game_sim.build(14, 30, seed=950)
+        self.assertEqual(meta["tests"], [])
+        self.assertGreaterEqual(meta["first_attack"], meta["layout"]["during"][0])
+        self.assertFalse(data.loc[data.period == "before", "label"].any())
+
+    def test_explicit_pre_tests_override_preserves_config(self):
+        with patch.object(game_config, "PRE_TESTS", True):
+            _, normal = game_sim.build(14, 30, seed=950)
+            _, alternative = game_sim.build(14, 30, seed=950, pre_tests=False)
+            self.assertTrue(game_config.PRE_TESTS)
+        self.assertTrue(normal["tests"])
+        self.assertEqual(alternative["tests"], [])
 
     def test_numpy_quantum_kernel_is_symmetric_and_normalized(self):
         samples = np.array([[0.1, 0.2], [0.3, -0.4], [0.5, 0.6]])

@@ -71,7 +71,7 @@ I ran each world size **30 times**, with both alarms on the same worlds. **Bold*
 | 21 days, 60 miners | Quantum | 29% | **40%** | **1.3%** | 17 h |
 | | Classical | 22% | 26% | 1.6% | **48 h** |
 
-- **Attacker changes tactics** (no test runs): quantum caught **53%**, classical 22%.
+- **Attacker changes tactics** (no test runs): the previously reported numbers (53% quantum, 22% classical) require re-validation. A simulator configuration bug allowed pre-attack tests to remain enabled in this scenario. The code has been corrected; this result should not be relied on until the benchmark has been rerun.
 - **Learned in a small world, used in a bigger one:** both failed, with false alarms of 15% (classical) and 31% (quantum).
 - **Cost:** the quantum alarm took 4.5–17 s to learn; the classical alarm took under 0.4 s.
 
@@ -119,4 +119,4 @@ Run the lightweight regression tests (no quantum hardware or Qiskit execution re
 python -m unittest discover -s tests -v
 ```
 
-The tests check reproducibility for a fixed random seed, complete simulation rows and finite features, and normalization and symmetry of the NumPy quantum kernel.
+The tests check reproducibility for a fixed random seed, complete simulation rows and finite features, normalization and symmetry of the NumPy quantum kernel, and explicit disabling of pre-attack test activity.
