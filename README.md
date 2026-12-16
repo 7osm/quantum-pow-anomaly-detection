@@ -86,3 +86,29 @@ Using two of the five measurements: the classical fence is wide and misses attac
 2. The **classical alarm warns earlier**, by 11 to 31 hours.
 3. **Neither alarm can fully tell an attack from an innocent price jump.**
 4. **Learning from too little history fails** for both alarms.
+---
+
+## 4. Reproduce the simulation
+
+Use Python 3.11 or 3.12 in an isolated environment. The dependency file lists the libraries needed for both backends; it is not a lockfile of the original benchmark environment.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+Check the seeded simulator and the paired statistics from the committed results:
+
+```bash
+python game_sim.py
+python paired_stats.py study_results_qiskit.csv
+```
+
+To run a smaller trial of the study with the NumPy statevector backend, use one seed per scale and an explicit start index. This uses a separate output filename and leaves the published Qiskit results untouched:
+
+```bash
+python run_study.py numpy 1 0
+```
+
+The outputs are `study_results_numpy_part0.csv` and `study_summary_numpy_part0.txt`. The NumPy and Qiskit backends both simulate quantum circuits; neither is a physical quantum-hardware benchmark. To check the Qiskit implementation, run `python verify_qiskit.py`. Wall-clock times vary with hardware and installed versions.
