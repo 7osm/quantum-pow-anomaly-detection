@@ -112,3 +112,11 @@ python run_study.py numpy 1 0
 ```
 
 The outputs are `study_results_numpy_part0.csv` and `study_summary_numpy_part0.txt`. The NumPy and Qiskit backends both simulate quantum circuits; neither is a physical quantum-hardware benchmark. To check the Qiskit implementation, run `python verify_qiskit.py`. Wall-clock times vary with hardware and installed versions.
+
+Run the lightweight regression tests (no quantum hardware or Qiskit execution required):
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The tests check reproducibility for a fixed random seed, complete simulation rows and finite features, and normalization and symmetry of the NumPy quantum kernel.
