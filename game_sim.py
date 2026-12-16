@@ -53,7 +53,10 @@ def layout(days):
             "starts": [t_att + s for s in starts], "releases": [t_att + r for r in releases]}
 
 
-def build(days, n_miners, seed, pre_tests=G.PRE_TESTS):
+def build(days, n_miners, seed, pre_tests=None):
+    # Read the current configuration at call time unless explicitly overridden.
+    if pre_tests is None:
+        pre_tests = G.PRE_TESTS
     # Seeded random generator.
     rng = np.random.default_rng(seed)
     # Time layout.

@@ -59,9 +59,9 @@ def evaluate(df, meta, scores, thr):
             "benign_false_alarms": int((alarm & ev & (df.benign_switch.to_numpy() == 1)).sum())}
 
 
-def run_world(days, miners, seed, train_world=None):
-    # Build the world to test on.
-    df, meta = gs.build(days, miners, seed)
+def run_world(days, miners, seed, train_world=None, pre_tests=None):
+    # Build the world to test on with an explicit scenario override when supplied.
+    df, meta = gs.build(days, miners, seed, pre_tests=pre_tests)
     # Training world: the same world (normal case) or another one (generalization).
     tdf = df if train_world is None else train_world
     # Calibration statistics of the TRAINING world.
@@ -142,15 +142,12 @@ for seed in SEEDS:
     # Tag.
     rows += [dict(r, test="train 7d/15 -> test 14d/30") for r in res]
 # Generalization B: a different attacker strategy (no pre-attack tests), detector trained on a world with tests.
-G.PRE_TESTS = False
 # Run.
 for seed in SEEDS:
-    # Test world without pre-attack tests.
-    res, _ = run_world(14, 30, seed=950 + seed, train_world=worlds[(14, 30)])
+    # Test world without pre-attack tests; do not mutate global configuration.
+    res, _ = run_world(14, 30, seed=950 + seed, train_world=worlds[(14, 30)], pre_tests=False)
     # Tag.
     rows += [dict(r, test="no pre-attack tests") for r in res]
-# Restore.
-G.PRE_TESTS = True
 
 # Save every row.
 R = pd.DataFrame(rows)

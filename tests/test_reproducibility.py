@@ -1,11 +1,13 @@
 """Small regression checks for the deterministic simulation and NumPy kernel."""
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
 
 import detectors
 import game_sim
+import game_config
 
 
 class ReproducibilityTests(unittest.TestCase):
@@ -25,6 +27,35 @@ class ReproducibilityTests(unittest.TestCase):
         self.assertTrue(data["label"].any())
         self.assertTrue(np.isfinite(data[detectors.FEATURES].to_numpy()).all())
         self.assertLessEqual(meta["first_attack"], meta["first_ds"])
+
+    def test_pre_tests_config_is_read_at_call_time(self):
+        with patch.object(game_config, "PRE_TESTS", False):
+            data, meta = game_sim.build(14, 30, seed=950)
+        self.assertEqual(meta["tests"], [])
+        self.assertGreaterEqual(meta["first_attack"], meta["layout"]["during"][0])
+        self.assertFalse(data.loc[data.period == "before", "label"].any())
+
+    def test_explicit_pre_tests_override_preserves_config(self):
+        with patch.object(game_config, "PRE_TESTS", True):
+            _, normal = game_sim.build(14, 30, seed=950)
+            _, alternative = game_sim.build(14, 30, seed=950, pre_tests=False)
+            self.assertTrue(game_config.PRE_TESTS)
+        self.assertTrue(normal["tests"])
+        self.assertEqual(alternative["tests"], [])
+
+    def test_explicit_pre_tests_can_enable_disabled_config(self):
+        with patch.object(game_config, "PRE_TESTS", False):
+            for days, miners in [(7, 15), (14, 30), (21, 60)]:
+                with self.subTest(days=days, miners=miners):
+                    _, meta = game_sim.build(days, miners, seed=100 * days, pre_tests=True)
+                    before_start, before_end = meta["layout"]["before"]
+                    test_hours = meta["tests"]
+                    self.assertTrue(test_hours)
+                    self.assertEqual(test_hours, sorted(set(test_hours)))
+                    self.assertTrue(all(max(before_start, before_end - 48) <= h < before_end
+                                        for h in test_hours))
+                    self.assertEqual(meta["first_attack"], test_hours[0])
+                    self.assertFalse(game_config.PRE_TESTS)
 
     def test_numpy_quantum_kernel_is_symmetric_and_normalized(self):
         samples = np.array([[0.1, 0.2], [0.3, -0.4], [0.5, 0.6]])
