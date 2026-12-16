@@ -43,6 +43,20 @@ class ReproducibilityTests(unittest.TestCase):
         self.assertTrue(normal["tests"])
         self.assertEqual(alternative["tests"], [])
 
+    def test_explicit_pre_tests_can_enable_disabled_config(self):
+        with patch.object(game_config, "PRE_TESTS", False):
+            for days, miners in [(7, 15), (14, 30), (21, 60)]:
+                with self.subTest(days=days, miners=miners):
+                    _, meta = game_sim.build(days, miners, seed=100 * days, pre_tests=True)
+                    before_start, before_end = meta["layout"]["before"]
+                    test_hours = meta["tests"]
+                    self.assertTrue(test_hours)
+                    self.assertEqual(test_hours, sorted(set(test_hours)))
+                    self.assertTrue(all(max(before_start, before_end - 48) <= h < before_end
+                                        for h in test_hours))
+                    self.assertEqual(meta["first_attack"], test_hours[0])
+                    self.assertFalse(game_config.PRE_TESTS)
+
     def test_numpy_quantum_kernel_is_symmetric_and_normalized(self):
         samples = np.array([[0.1, 0.2], [0.3, -0.4], [0.5, 0.6]])
         states = detectors.feature_map_states(samples)
