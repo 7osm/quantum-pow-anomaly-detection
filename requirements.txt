@@ -1,0 +1,7 @@
+# Runtime dependencies for the numerical and Qiskit backends.
+# These ranges describe compatible APIs, not a frozen original environment.
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+scipy>=1.10
+qiskit>=1.2,<3
